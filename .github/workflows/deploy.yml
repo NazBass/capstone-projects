@@ -1,0 +1,27 @@
+name: Deploy Capstone Application
+
+on:
+  push:
+    branches:
+      - main  # ⚠️ Note: If your default branch name on GitHub is 'master', change 'main' to 'master'
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v4
+
+    - name: Executing remote ssh commands to deploy
+      uses: appleboy/ssh-action@v1.0.3
+      with:
+        host: ${{ secrets.SERVER_IP }}
+        username: ${{ secrets.SERVER_USER }}
+        key: ${{ secrets.SSH_PRIVATE_KEY }}
+        port: 22
+        script: |
+          cd ~/capstone-projects
+          git pull origin main
+          npm install --production
+          pm2 restart capstone-app
